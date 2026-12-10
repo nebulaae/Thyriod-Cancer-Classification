@@ -1,0 +1,32 @@
+\input{preamble}
+\begin{document}
+{\Large\bfseries AI Use and Authorship Declaration}\\[2pt]
+4-SRC-10-804 Scientific Research and Communication -- Final Project\\
+Central Asian University, School of Engineering, BS in Computer Science\\
+Team MedAI \quad Student: Usmanov Lazizbek (ID 230405) \quad Supervisor: Dr.\ Eugene Castro
+
+\textbf{Project.} \emph{Development and Evaluation of an Interpretable Deep Learning Pipeline for Thyroid Lesion Classification Using Cytological and Ultrasound Images}: research paper, MVP (repository \url{github.com/nebulaae/Thyriod-Cancer-Classification}, demo \url{huggingface.co/spaces/nebulaae/medai}) and presentation.
+
+\textbf{1. Tool used.} Claude (Anthropic), used through Claude Code as a coding and writing assistant during the semester (proposal, midterm and final stages). No other generative-AI tool was used.
+
+\textbf{2. What the AI assisted with.}
+\begin{itemize}
+\item \emph{Code:} drafting and refactoring Python modules (training pipeline, near-duplicate audit, calibration, inference service, telemetry, web app), unit and system tests, the benchmark and stress-test harness, and deployment scripts.
+\item \emph{Writing:} first drafts and language editing of the paper, README, figures (TikZ/matplotlib) and slide text; LaTeX/BibTeX formatting.
+\item \emph{Analysis support:} proposing evaluation designs (group-aware cross-validation, ablation, deletion test, load ramp) and summarising logged results into tables.
+\end{itemize}
+
+\textbf{3. What the student did and is responsible for.} Choosing the research problem, questions and dataset; directing every design decision; running all training, evaluation, benchmark and stress experiments on the student's own workstation (RTX 3050) and the deployment on Hugging Face; checking that every reported number matches the raw logs in \texttt{results/}; reviewing, editing and approving all text, code and slides; and answering for the work in the presentation and Q\&A.
+
+\textbf{4. Integrity of results.} No result, metric, figure, citation or data point was invented by the AI. All numbers are produced by scripts in the repository from logged experiments (\texttt{results/}, \texttt{graphs/}) and can be regenerated with \texttt{python benchmarks/run\_all.py}. Every reference was checked against its source. Negative findings (calibration target missed, patch relevance not faithful) are reported as measured.
+
+\textbf{5. Data and ethics.} The study uses only the public, anonymised Pang \emph{et al.} archive (Mendeley Data, doi:10.17632/dp7zp2pb2v.1, CC BY 4.0); images carry numeric IDs only, no patient-identifying information is stored in code, logs or telemetry, and no new human-subject data were collected. The system is a research prototype and is labelled ``research use only -- not a medical device''. No secrets or credentials are stored in the repository.
+
+\textbf{6. Declaration.} I confirm that the information above is accurate, that I understand and take responsibility for all submitted work, and that the use of AI complies with the course policy on academic integrity.
+
+\vspace{1.4cm}
+\begin{tabular}{@{}p{7cm}p{6cm}@{}}
+\rule{6.5cm}{0.4pt} & \rule{4.5cm}{0.4pt}\\
+Usmanov Lazizbek (ID 230405), signature & Date
+\end{tabular}
+\end{document}

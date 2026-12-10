@@ -11,7 +11,9 @@ tqdm
 pillow
 # MVP web demo and deployment
 gradio==5.9.1
+pydantic==2.10.6
 huggingface_hub
 requests
+psutil
 # Tests
 pytest

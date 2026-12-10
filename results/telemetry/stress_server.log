@@ -1,0 +1,719 @@
+D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\torch\nn\modules\transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+2026-12-10 16:01:11,202 INFO medai.app: Model loaded on cuda (T=2.081, threshold=0.898)
+2026-12-10 16:01:11,628 INFO httpx: HTTP Request: GET http://127.0.0.1:60253/gradio_api/startup-events "HTTP/1.1 200 OK"
+2026-12-10 16:01:11,694 INFO httpx: HTTP Request: HEAD http://127.0.0.1:60253/ "HTTP/1.1 200 OK"
+2026-12-10 16:02:25,098 WARNING medai.app: Rejected request: Could not read the cytology patch 3 (patch_3.png): not a valid image file.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 67, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3513, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\2c6ad1a482fdc9a1d5daaf8f6ded9b780d4721ca390d1676fe39966aa21c5c23\\patch_3.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 70, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\2c6ad1a482fdc9a1d5daaf8f6ded9b780d4721ca390d1676fe39966aa21c5c23\\patch_3.png'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 113, in predict
+    patches = [load_image(f, f'cytology patch {i + 1}') for i, f in enumerate(files)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 72, in load_image
+    raise InputError(f'Could not read the {what} ({os.path.basename(str(x))}): not a valid image file.') from e
+inference.InputError: Could not read the cytology patch 3 (patch_3.png): not a valid image file.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Could not read the cytology patch 3 (patch_3.png): not a valid image file.'
+2026-12-10 16:02:38,397 WARNING medai.app: Rejected request: Please upload 2–7 cytology patches.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 111, in predict
+    files, notes = self._validate(us_image, patch_files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 95, in _validate
+    raise InputError('Please upload 2–7 cytology patches.')
+inference.InputError: Please upload 2–7 cytology patches.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Please upload 2–7 cytology patches.'
+2026-12-10 16:02:38,646 WARNING medai.app: Rejected request: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 67, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 70, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 113, in predict
+    patches = [load_image(f, f'cytology patch {i + 1}') for i, f in enumerate(files)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 72, in load_image
+    raise InputError(f'Could not read the {what} ({os.path.basename(str(x))}): not a valid image file.') from e
+inference.InputError: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.'
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2043, in process_api
+    inputs = await self.preprocess_data(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1738, in preprocess_data
+    processed_input.append(block.preprocess(inputs_cached))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\components\image.py", line 232, in preprocess
+    im = PIL.Image.open(file_path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+2026-12-10 16:02:39,327 WARNING medai.app: Rejected request: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 67, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 70, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 113, in predict
+    patches = [load_image(f, f'cytology patch {i + 1}') for i, f in enumerate(files)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 72, in load_image
+    raise InputError(f'Could not read the {what} ({os.path.basename(str(x))}): not a valid image file.') from e
+inference.InputError: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.'
+2026-12-10 16:02:39,396 WARNING medai.app: Rejected request: Please upload 2–7 cytology patches.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 111, in predict
+    files, notes = self._validate(us_image, patch_files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 95, in _validate
+    raise InputError('Please upload 2–7 cytology patches.')
+inference.InputError: Please upload 2–7 cytology patches.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Please upload 2–7 cytology patches.'
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2043, in process_api
+    inputs = await self.preprocess_data(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1738, in preprocess_data
+    processed_input.append(block.preprocess(inputs_cached))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\components\image.py", line 232, in preprocess
+    im = PIL.Image.open(file_path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+2026-12-10 16:02:40,189 WARNING medai.app: Rejected request: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 67, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 70, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 113, in predict
+    patches = [load_image(f, f'cytology patch {i + 1}') for i, f in enumerate(files)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 72, in load_image
+    raise InputError(f'Could not read the {what} ({os.path.basename(str(x))}): not a valid image file.') from e
+inference.InputError: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.'
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2043, in process_api
+    inputs = await self.preprocess_data(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1738, in preprocess_data
+    processed_input.append(block.preprocess(inputs_cached))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\components\image.py", line 232, in preprocess
+    im = PIL.Image.open(file_path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+2026-12-10 16:02:40,280 WARNING medai.app: Rejected request: Please upload 2–7 cytology patches.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 111, in predict
+    files, notes = self._validate(us_image, patch_files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 95, in _validate
+    raise InputError('Please upload 2–7 cytology patches.')
+inference.InputError: Please upload 2–7 cytology patches.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Please upload 2–7 cytology patches.'
+2026-12-10 16:02:40,751 WARNING medai.app: Rejected request: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 67, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 70, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 113, in predict
+    patches = [load_image(f, f'cytology patch {i + 1}') for i, f in enumerate(files)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 72, in load_image
+    raise InputError(f'Could not read the {what} ({os.path.basename(str(x))}): not a valid image file.') from e
+inference.InputError: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.'
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2043, in process_api
+    inputs = await self.preprocess_data(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1738, in preprocess_data
+    processed_input.append(block.preprocess(inputs_cached))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\components\image.py", line 232, in preprocess
+    im = PIL.Image.open(file_path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+2026-12-10 16:02:41,059 WARNING medai.app: Rejected request: Please upload 2–7 cytology patches.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 111, in predict
+    files, notes = self._validate(us_image, patch_files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 95, in _validate
+    raise InputError('Please upload 2–7 cytology patches.')
+inference.InputError: Please upload 2–7 cytology patches.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Please upload 2–7 cytology patches.'
+2026-12-10 16:02:41,564 WARNING medai.app: Rejected request: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 67, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 70, in load_image
+    return _open_rgb(x)
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 50, in _open_rgb
+    with Image.open(path) as im:
+         ^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 113, in predict
+    patches = [load_image(f, f'cytology patch {i + 1}') for i, f in enumerate(files)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 72, in load_image
+    raise InputError(f'Could not read the {what} ({os.path.basename(str(x))}): not a valid image file.') from e
+inference.InputError: Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Could not read the cytology patch 1 (_not_an_image.png): not a valid image file.'
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2043, in process_api
+    inputs = await self.preprocess_data(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1738, in preprocess_data
+    processed_input.append(block.preprocess(inputs_cached))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\components\image.py", line 232, in preprocess
+    im = PIL.Image.open(file_path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\PIL\Image.py", line 3580, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\User\\AppData\\Local\\Temp\\gradio\\e09719fbff59ab0f2c0e9321e8a08183608690f6679e12de0437c2f424788738\\_not_an_image.png'
+2026-12-10 16:02:41,874 WARNING medai.app: Rejected request: Please upload 2–7 cytology patches.
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 63, in analyse
+    pred = PREDICTOR.predict(us_image, patch_files)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 111, in predict
+    files, notes = self._validate(us_image, patch_files)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\inference.py", line 95, in _validate
+    raise InputError('Please upload 2–7 cytology patches.')
+inference.InputError: Please upload 2–7 cytology patches.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\queueing.py", line 625, in process_events
+    response = await route_utils.call_process_api(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\route_utils.py", line 322, in call_process_api
+    output = await app.get_blocks().process_api(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 2047, in process_api
+    result = await self.call_function(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\blocks.py", line 1594, in call_function
+    prediction = await anyio.to_thread.run_sync(  # type: ignore
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\gradio\utils.py", line 869, in wrapper
+    response = f(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\Thyroid-cancer-classification\app.py", line 66, in analyse
+    raise gr.Error(str(e))
+gradio.exceptions.Error: 'Please upload 2–7 cytology patches.'

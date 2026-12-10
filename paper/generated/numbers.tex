@@ -1,0 +1,26 @@
+\newcommand{\NPatients}{363}
+\newcommand{\NBenign}{154}
+\newcommand{\NPtc}{209}
+\newcommand{\NDupPairs}{17}
+\newcommand{\NConflictGroups}{10}
+\newcommand{\CvAuroc}{0.945 $\pm$ 0.030}
+\newcommand{\PooledAuroc}{0.931 [0.903, 0.957]}
+\newcommand{\EceRaw}{0.127}
+\newcommand{\EceCal}{0.095}
+\newcommand{\BrierRaw}{0.097}
+\newcommand{\BrierCal}{0.089}
+\newcommand{\DelWin}{51\%}
+\newcommand{\DelN}{151}
+\newcommand{\AblAzero}{0.876 $\pm$ 0.106}
+\newcommand{\AblAone}{0.904 $\pm$ 0.078}
+\newcommand{\AblAtwo}{0.976 $\pm$ 0.018}
+\newcommand{\AblAthree}{0.951 $\pm$ 0.042}
+\newcommand{\DiscussionRQOne}{Relative to the legacy baseline A0, freezing stages 0--4 (A1) and adding dropout, weight decay, label smoothing and a smaller fusion head (A2) raised the mean AUROC by 0.100 (A2 better on 5 of 5 folds) and cut the fold-to-fold SD from 0.106 to 0.018, so regularisation, not optimisation, is what improves generalisation on 363 patients. The extra training tweaks of A3 (warm-up, cosine schedule, clipping, early stopping on a 15\% inner split) did not add accuracy (0.951 vs 0.976); early stopping on a small selection split stops some folds too early. Removing patches or adding noise (Table~\ref{tab:sens}) shows how much of the decision rests on the cytology bag.}
+\newcommand{\ReproSentence}{Re-running A3 twice with the same seed on folds 0, 1 gave a maximum absolute AUROC difference of 0.0000.}
+\newcommand{\ReproMax}{0.0000}
+\newcommand{\CpuLatency}{209}
+\newcommand{\GpuLatency}{41}
+\newcommand{\Speedup}{5.1}
+\newcommand{\StressBestThroughput}{5.6}
+\newcommand{\StressSentence}{Throughput saturated at 5.6 successful requests/s (2 clients) because the queue serialises model calls, so additional clients only added queueing delay. The breaking point was reached at 64 concurrent clients, where p95 latency exceeded the 10~s objective. During fault injection all 15 of 15 malformed requests were rejected with a readable error and logged, while valid requests in the same batch succeeded (error rate 0\%). After the load was removed, the recovery level returned to p95 0.29~s with 0\% errors, without a restart.}
+\newcommand{\DiscussionRQTwo}{Same-seed re-runs differed by at most 0.0000 AUROC. GPU serving was 5.1$\times$ faster than the CPU baseline, and the service stayed available beyond its breaking point: overload turned into bounded queueing and explicit rejections rather than crashes.}

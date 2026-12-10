@@ -1,0 +1,11 @@
++ export PYTHONIOENCODING=utf-8
++ PYTHONIOENCODING=utf-8
++ PY=.venv/Scripts/python.exe
++ .venv/Scripts/python.exe ablation.py --data_root data/thyroid --configs A2_regularise A3_full --folds 0 1 2 3 4
++ .venv/Scripts/python.exe ablation.py --data_root data/thyroid --configs A3_full --repro --folds 0 1
++ .venv/Scripts/python.exe benchmarks/sensitivity.py --data_root data/thyroid
++ .venv/Scripts/python.exe benchmarks/bench_inference.py --runs 30 --patients 20
++ .venv/Scripts/python.exe benchmarks/stress_test.py
++ .venv/Scripts/python.exe benchmarks/make_figures.py
++ echo CHAIN_DONE
+CHAIN_DONE

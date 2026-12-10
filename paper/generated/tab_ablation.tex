@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Config. & $n$ & AUROC & Loss gap\\
+\midrule
+A0 legacy prototype (baseline) & 5 & 0.876 $\pm$ 0.106 & 0.03 $\pm$ 0.06\\
+A1 + backbone freezing & 5 & 0.904 $\pm$ 0.078 & 0.02 $\pm$ 0.14\\
+A2 + regularisation & 5 & 0.976 $\pm$ 0.018 & 0.07 $\pm$ 0.11\\
+A3 + optimised training (deployed) & 5 & 0.951 $\pm$ 0.042 & -0.11 $\pm$ 0.08\\
+\bottomrule
+\end{tabular}

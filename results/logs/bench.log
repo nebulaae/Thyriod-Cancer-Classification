@@ -1,0 +1,66 @@
+D:\Projects\Thyroid-cancer-classification\.venv\Lib\site-packages\torch\nn\modules\transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+[cpu] run 1/30: mean 207.5 ms, 4.80 req/s
+[cpu] run 2/30: mean 204.3 ms, 4.88 req/s
+[cpu] run 3/30: mean 201.7 ms, 4.94 req/s
+[cpu] run 4/30: mean 204.1 ms, 4.88 req/s
+[cpu] run 5/30: mean 203.1 ms, 4.91 req/s
+[cpu] run 6/30: mean 216.1 ms, 4.61 req/s
+[cpu] run 7/30: mean 207.2 ms, 4.81 req/s
+[cpu] run 8/30: mean 213.9 ms, 4.66 req/s
+[cpu] run 9/30: mean 219.7 ms, 4.54 req/s
+[cpu] run 10/30: mean 206.3 ms, 4.83 req/s
+[cpu] run 11/30: mean 209.2 ms, 4.76 req/s
+[cpu] run 12/30: mean 210.1 ms, 4.74 req/s
+[cpu] run 13/30: mean 206.4 ms, 4.83 req/s
+[cpu] run 14/30: mean 208.8 ms, 4.77 req/s
+[cpu] run 15/30: mean 205.9 ms, 4.84 req/s
+[cpu] run 16/30: mean 201.9 ms, 4.93 req/s
+[cpu] run 17/30: mean 207.6 ms, 4.80 req/s
+[cpu] run 18/30: mean 204.3 ms, 4.88 req/s
+[cpu] run 19/30: mean 209.8 ms, 4.75 req/s
+[cpu] run 20/30: mean 204.8 ms, 4.86 req/s
+[cpu] run 21/30: mean 216.0 ms, 4.61 req/s
+[cpu] run 22/30: mean 233.8 ms, 4.26 req/s
+[cpu] run 23/30: mean 218.7 ms, 4.56 req/s
+[cpu] run 24/30: mean 211.3 ms, 4.72 req/s
+[cpu] run 25/30: mean 203.0 ms, 4.91 req/s
+[cpu] run 26/30: mean 209.2 ms, 4.76 req/s
+[cpu] run 27/30: mean 208.9 ms, 4.77 req/s
+[cpu] run 28/30: mean 201.8 ms, 4.94 req/s
+[cpu] run 29/30: mean 205.1 ms, 4.86 req/s
+[cpu] run 30/30: mean 205.5 ms, 4.85 req/s
+[cuda] run 1/30: mean 42.4 ms, 23.07 req/s
+[cuda] run 2/30: mean 40.6 ms, 24.13 req/s
+[cuda] run 3/30: mean 40.1 ms, 24.43 req/s
+[cuda] run 4/30: mean 43.9 ms, 22.32 req/s
+[cuda] run 5/30: mean 42.3 ms, 23.19 req/s
+[cuda] run 6/30: mean 41.1 ms, 23.80 req/s
+[cuda] run 7/30: mean 41.5 ms, 23.61 req/s
+[cuda] run 8/30: mean 40.0 ms, 24.49 req/s
+[cuda] run 9/30: mean 42.0 ms, 23.33 req/s
+[cuda] run 10/30: mean 42.0 ms, 23.34 req/s
+[cuda] run 11/30: mean 41.6 ms, 23.55 req/s
+[cuda] run 12/30: mean 42.3 ms, 23.15 req/s
+[cuda] run 13/30: mean 41.0 ms, 23.91 req/s
+[cuda] run 14/30: mean 41.1 ms, 23.86 req/s
+[cuda] run 15/30: mean 41.6 ms, 23.56 req/s
+[cuda] run 16/30: mean 41.0 ms, 23.91 req/s
+[cuda] run 17/30: mean 42.1 ms, 23.25 req/s
+[cuda] run 18/30: mean 42.1 ms, 23.25 req/s
+[cuda] run 19/30: mean 40.8 ms, 23.98 req/s
+[cuda] run 20/30: mean 41.6 ms, 21.82 req/s
+[cuda] run 21/30: mean 39.8 ms, 24.60 req/s
+[cuda] run 22/30: mean 39.9 ms, 24.55 req/s
+[cuda] run 23/30: mean 42.0 ms, 23.34 req/s
+[cuda] run 24/30: mean 41.8 ms, 23.44 req/s
+[cuda] run 25/30: mean 42.0 ms, 23.36 req/s
+[cuda] run 26/30: mean 41.3 ms, 23.74 req/s
+[cuda] run 27/30: mean 40.6 ms, 24.15 req/s
+[cuda] run 28/30: mean 40.3 ms, 24.30 req/s
+[cuda] run 29/30: mean 38.3 ms, 25.56 req/s
+[cuda] run 30/30: mean 40.3 ms, 24.33 req/s
+        n_runs  latency_mean_ms  latency_sd_ms  p95_ms  throughput_rps  throughput_sd   rss_mb  cuda_peak_mb
+device                                                                                                      
+cpu         30           208.87           6.75  312.56            4.78           0.15  1048.05           NaN
+cuda        30            41.25           1.07   56.47           23.71           0.72  1801.39        316.61

@@ -1,0 +1,281 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% Times-compatible text when built with XeLaTeX/Tectonic; pdfLaTeX (Overleaf) skips this branch.
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\graphicspath{{figures/}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{4}\setcounter{totalnumber}{6}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\input{generated/numbers.tex}
+
+\begin{document}
+
+\title{Development and Evaluation of an Interpretable Deep Learning Pipeline for Thyroid Lesion Classification Using Cytological and Ultrasound Images}
+
+\author{\IEEEauthorblockN{Usmanov Lazizbek (ID: 230405)}
+\IEEEauthorblockA{\textit{Team MedAI, School of Engineering, BS in Computer Science} \\
+\textit{Central Asian University}\\
+Course 4-SRC-10-804 Scientific Research and Communication; Supervisor: Dr.~Eugene Castro}}
+
+\maketitle
+
+\begin{abstract}
+Papillary thyroid carcinoma (PTC) is diagnosed from two separately read examinations, ultrasound (US) and fine-needle-aspiration cytology, yet deep-learning systems are usually single-modality and are rarely evaluated beyond accuracy. We present MedAI, a reproducible, interpretable pipeline and deployed web service that fuses one US image with a bag of two to seven cytology patches through ImageNet-pretrained ConvNeXt-Tiny encoders and a [CLS]-token transformer. On the public Pang \emph{et al.} archive, a near-duplicate audit found \NDupPairs{} cross-patient duplicate pairs and \NConflictGroups{} label-conflict groups; after removing them, \NPatients{} patients were evaluated with patient-level, group-aware five-fold cross-validation. Against the legacy prototype (fully fine-tuned, weakly regularised, A0), backbone freezing and regularisation raised the mean AUROC from \AblAzero{} to \AblAtwo{}, while the deployed configuration reached \CvAuroc{} (pooled out-of-fold \PooledAuroc{}). Temperature scaling reduced the expected calibration error from \EceRaw{} to \EceCal{}, short of the 0.05 target, and a deletion test showed that cosine patch relevance is not faithful (win rate \DelWin{}). The service answers a request in \GpuLatency{}~ms on an RTX~3050 versus \CpuLatency{}~ms on the CPU baseline, sustains up to \StressBestThroughput{}~requests/s, and degrades gracefully under overload, with all faults logged. Code, raw telemetry and a live demo are public; the system is a research prototype, not a clinical tool.
+\end{abstract}
+
+\begin{IEEEkeywords}
+thyroid cancer, multimodal deep learning, ConvNeXt, transformer, calibration, reproducibility, MLOps, stress testing
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Thyroid cancer is among the most frequently diagnosed endocrine malignancies worldwide~\cite{bray2024}, and PTC accounts for most cases, so the practical question for a nodule is binary: benign or PTC. Clinicians answer it in two steps: a radiologist grades the nodule on US with ACR TI-RADS~\cite{tessler2017}, and a cytopathologist reports the aspirate with the Bethesda system~\cite{cibas2017}. Both steps are human-interpreted, subject to inter-observer variability, and rarely combined in one quantitative model.
+
+\emph{Related work.} Convolutional networks reach expert-level performance on US alone when trained on very large cohorts~\cite{li2019}, and on cytology alone in small pilots~\cite{guan2019} or with whole-slide scanners~\cite{elliottrange2020}. Attention-based multiple-instance learning (MIL) pools a variable bag of image fields into one patient-level decision~\cite{ilse2018}, and joint (intermediate) fusion is recommended when modalities are complementary~\cite{huang2020}. The closest system fuses a ConvNeXt-Tiny US encoder with MIL cytology features on the same public archive and reports an AUROC of 0.977, but only on complete inputs, without calibration or ablation~\cite{kiani2026}; an audit of that archive later reported duplicate images and label conflicts~\cite{kianiaudit2026}. Small medical datasets favour transferring early ImageNet features and limiting trainable capacity~\cite{raghu2019}, together with dropout~\cite{srivastava2014}, decoupled weight decay~\cite{loshchilov2019} and calibration~\cite{guo2017}; reporting guidance demands leakage-free splits, confidence intervals and calibration~\cite{mongan2020,kapoor2023,varma2006}. These findings justify our stack (PyTorch~\cite{paszke2019}, ConvNeXt-Tiny~\cite{liu2022}, transformer fusion~\cite{vaswani2017}, Gradio~\cite{abid2019}) and our baseline: the legacy prototype of this project, a fully fine-tuned and weakly regularised network that reached $\approx$99\% training accuracy within a few epochs.
+
+\emph{Gap and research questions.} No published US + cytology system measures how much each overfitting control contributes on a few hundred patients, reports calibration and faithfulness, or is delivered as a tested, monitored service. We therefore ask: \textbf{RQ1:} to what extent can backbone freezing, regularization techniques, and optimized training strategies improve the generalization performance of a ConvNeXt-Tiny-based thyroid lesion classification model on a limited medical imaging dataset? \textbf{RQ2:} how can a unified deep learning pipeline improve the reproducibility, consistency, and efficiency of thyroid lesion classification experiments using cytological and ultrasound images? \textbf{RQ3:} how can attention-based visualization and clinically relevant evaluation metrics improve the interpretability and reliability assessment of deep learning predictions for thyroid lesion classification?
+
+\emph{Contributions.} (i) A leakage-safe data pipeline that groups near-duplicate images and removes label conflicts; (ii) a controlled A0--A3 ablation of overfitting controls; (iii) a clinical evaluation with calibration and a faithfulness test of patch relevance; (iv) a deployed, telemetry-instrumented web service with an automated benchmark and stress-test harness. Section~\ref{sec:method} describes the system and experiments, Section~\ref{sec:results} the measurements, Section~\ref{sec:discussion} their interpretation, and Section~\ref{sec:conclusion} concludes.
+
+%=====================================================================
+\section{Methodology}\label{sec:method}
+%=====================================================================
+\subsection{Problem formulation}
+Patient $i$ is represented by a US image $u_i$, a bag $C_i=\{c_{i1},\dots,c_{iN_i}\}$ of $2\le N_i\le 7$ cytology patches and a label $y_i\in\{0,1\}$ (1 = PTC). The model $f_\theta$ returns a logit $z_i=f_\theta(u_i,C_i,m_i)$, where $m_i$ masks padded patches. Training minimises a label-smoothed, class-weighted binary cross-entropy with decoupled weight decay,
+\begin{equation}
+\mathcal{L}(\theta)=-\frac{1}{B}\sum_{i=1}^{B}\big[w\,\tilde y_i\log\sigma(z_i)+(1-\tilde y_i)\log(1-\sigma(z_i))\big],
+\end{equation}
+with $\tilde y_i=y_i(1-\varepsilon)+\varepsilon/2$, $\varepsilon=0.05$, $w=n_0/n_1$ from the training fold, and AdamW weight decay $\lambda=10^{-3}$. A temperature $T$ and threshold $\tau^*$ are fitted on a held-out selection split $S$:
+\begin{align}
+T&=\arg\min_{T>0}\sum_{i\in S}\mathrm{BCE}\big(\sigma(z_i/T),y_i\big),\\
+\tau^*&=\arg\max_{\tau}\big(\mathrm{TPR}(\tau)-\mathrm{FPR}(\tau)\big).
+\end{align}
+The deployed output is $\hat p_i=\sigma(z_i/T)$ and the decision $\hat y_i=\mathbb{1}[\hat p_i\ge\tau^*]$~\cite{guo2017,youden1950}.
+
+\subsection{System architecture and deployment}
+Fig.~\ref{fig:arch} shows the components and data flow. The training side (\texttt{main.py}) audits and splits the data, trains and evaluates per fold, and finally trains the deployment model on all patients, storing $T$ and $\tau^*$ in the checkpoint. The serving side wraps one inference service (\texttt{inference.py}) behind two interfaces: a Gradio web application with a bounded request queue and a command-line tool. Every request, successful or rejected, is written to a telemetry table. The service is deployed on a Hugging Face Space with ZeroGPU hardware (Gradio~5.9.1, PyTorch~2.8) and runs locally on the test workstation for benchmarking.
+
+\begin{figure*}[t]
+\centering
+\input{figures/arch.tikz}
+\caption{MedAI architecture: training pipeline (top) and deployed serving path with telemetry (bottom).}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Data pipeline and schema}
+The archive~\cite{pangdata2024,pang2025} provides one US image and three to seven $400\times400$ cytology blocks per case. Patients are paired by ID; every image receives a 256-bit difference hash (dHash), and patients sharing a near-duplicate image (Hamming distance $\le8$) are merged into one group (Algorithm~\ref{alg:dedup}). Groups containing both labels are label conflicts and are removed; the rest are split by stratified group five-fold cross-validation, so duplicates never cross folds. The normalised data model has two tables: \emph{patients} (primary key patient ID; label, duplicate group, fold) and \emph{images} (primary key image ID; foreign key patient ID; modality, ordinal, file path, dHash). A third table, \emph{requests}, stores one telemetry row per inference request (request ID, timestamp, device, number of patches, status, latency, memory and $\hat p$).
+
+\begin{algorithm}[t]
+\caption{Near-duplicate grouping for leakage-safe splits}\label{alg:dedup}
+\begin{algorithmic}[1]
+\Require patients $P$ with images; threshold $\delta=8$
+\Ensure group id $g(p)$ per patient; conflicting groups $\mathcal{C}$
+\State compute $h(x)\gets\mathrm{dHash}_{16\times16}(x)$ for every image $x$
+\State initialise union--find with one set per patient
+\For{each modality $m\in\{\mathrm{US},\mathrm{cyto}\}$}
+  \For{each pair of images $x_a,x_b$ of modality $m$ from different patients}
+    \If{$\mathrm{popcount}(h(x_a)\oplus h(x_b))\le\delta$} \State \textsc{Union}$(p(x_a),p(x_b))$ \EndIf
+  \EndFor
+\EndFor
+\State $g(p)\gets\textsc{Find}(p)$; $\mathcal{C}\gets\{g : \text{labels in } g \text{ differ}\}$
+\State \Return $g$, $\mathcal{C}$ \Comment{$O(M^2)$ hash comparisons for $M$ images}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Model and training}
+Two ImageNet-pretrained ConvNeXt-Tiny encoders~\cite{liu2022} embed the US image and each patch (768-d), linear projections map them to $d=512$, a one-layer transformer contextualises the patch tokens with key-padding masks (attention-based MIL~\cite{ilse2018}), and a one-layer fusion transformer over $[\mathrm{CLS},u,c_1,\dots,c_N]$ feeds the [CLS] output to an MLP head. Stages $0$--$4$ of each backbone are frozen. Training follows Algorithm~\ref{alg:train}; a forward pass costs $O\big((N+1)\,C_{\mathrm{enc}}+(N+2)^2d\big)$, dominated by the $N+1$ encoder passes because $N\le7$.
+
+\begin{algorithm}[t]
+\caption{Training and selection for one outer fold}\label{alg:train}
+\begin{algorithmic}[1]
+\Require training patients $D_{\mathrm{tr}}$, test fold $D_{\mathrm{te}}$, configuration $\Theta$
+\Ensure checkpoint $\theta^*$, temperature $T$, threshold $\tau^*$, test metrics
+\State split $D_{\mathrm{tr}}$ into $D_{\mathrm{fit}}$ and selection $D_{\mathrm{sel}}$ (15\%, group-aware)
+\State $w\gets n_0/n_1$ on $D_{\mathrm{fit}}$; freeze backbone stages $<5$
+\For{epoch $e=1,\dots,E$}
+  \State update $\theta$ on $D_{\mathrm{fit}}$ with AdamW, AMP, gradient clipping
+  \State $a_e\gets\mathrm{AUROC}(D_{\mathrm{sel}})$; keep $\theta^*$ if $a_e$ is best
+  \State \textbf{break} if no improvement for $k=5$ epochs
+\EndFor
+\State fit $T$ and $\tau^*$ on $D_{\mathrm{sel}}$ (Eqs.~2--3); report metrics on $D_{\mathrm{te}}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Inference service}
+Fig.~\ref{fig:flow} shows the runtime path of one request. Inputs are validated before any computation, unreadable files raise a user-facing error instead of a crash, and the outcome of every request is logged with its latency, process memory and peak GPU memory. The web layer limits concurrency to one model call at a time with a 64-slot queue, so overload produces queueing delay and, beyond the queue, explicit rejection.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, node distance=0.32cm,
+  st/.style={draw, rounded corners=2pt, fill=blue!10, text width=3.0cm, align=center, minimum height=0.55cm},
+  dc/.style={draw, diamond, aspect=2.4, fill=orange!15, inner sep=1pt, align=center},
+  er/.style={draw, rounded corners=2pt, fill=red!10, text width=1.7cm, align=center, minimum height=0.55cm}]
+\node[st] (in) {HTTP request: US image + patches};
+\node[dc, below=of in] (v) {inputs valid?};
+\node[st, below=of v] (load) {decode, resize $224^2$, normalise};
+\node[st, below=of load] (fw) {forward pass $\rightarrow$ logit $z$, tokens};
+\node[st, below=of fw] (cal) {$\hat p=\sigma(z/T)$; decision $\hat p\ge\tau^*$};
+\node[st, below=of cal] (rel) {relevance $r_j=\cos(h_{\mathrm{CLS}},h_j)$, rank};
+\node[st, below=of rel] (out) {log telemetry; return result};
+\node[er, right=0.55cm of v] (err) {log \texttt{input\_error}; readable message};
+\draw[->] (in) -- (v); \draw[->] (v) -- node[left]{yes} (load); \draw[->] (load) -- (fw);
+\draw[->] (fw) -- (cal); \draw[->] (cal) -- (rel); \draw[->] (rel) -- (out);
+\draw[->] (v) -- node[above]{no} (err);
+\end{tikzpicture}
+\caption{Runtime flowchart of one inference request (\texttt{inference.py}).}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Metrics}
+\emph{Diagnostic:} AUROC with a 1\,000-sample patient-level bootstrap 95\% CI~\cite{efron1993}; sensitivity $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$; specificity $\mathrm{TN}/(\mathrm{TN}+\mathrm{FP})$; Brier score $\frac1n\sum(\hat p_i-y_i)^2$; expected calibration error $\mathrm{ECE}=\sum_{b=1}^{10}\frac{|B_b|}{n}\,|\bar y_{B_b}-\bar p_{B_b}|$; generalisation gap $\mathcal{L}_{\mathrm{val}}-\mathcal{L}_{\mathrm{train}}$ at the selected epoch. \emph{Faithfulness:} for each true positive with $\ge2$ patches, the win rate of $\Delta\hat p$ after removing the top-relevance patch versus a random other patch. \emph{System:} end-to-end latency (ms, mean, p50, p95), throughput (successful requests/s), process resident memory (MiB), peak CUDA memory (MiB) and error rate (failed / sent).
+
+\subsection{Experimental setup}
+Table~\ref{tab:env} lists the testbed and Table~\ref{tab:rq} maps each research question to its metric, experiment and baseline. Model-quality experiments use the same five outer folds (seed 42) for every configuration; the A0--A3 ablation adds one control group at a time, from the legacy prototype A0 (all stages trainable, dropout 0.1, weight decay $10^{-4}$, constant learning rate $10^{-4}$, two-layer 768-d transformer, no label smoothing, clipping or early stopping) to the deployed A3. System benchmarks run a fixed workload of 20 real patients 30 times per device after three warm-up requests, with the CPU deployment as the system baseline. The stress test starts the web server and ramps 1--128 concurrent HTTP clients ($\ge$32 requests per level), injects malformed inputs, and finishes with a recovery level; the breaking point is the first level with an error rate above 5\% or a p95 latency above 10~s. Results are mean~$\pm$~SD over folds or runs.
+
+\begin{table}[t]
+\caption{Test environment}\label{tab:env}
+\centering\footnotesize
+\input{generated/tab_env.tex}
+\end{table}
+
+\begin{table}[t]
+\caption{Research question $\rightarrow$ metric $\rightarrow$ experiment $\rightarrow$ baseline}\label{tab:rq}
+\centering\footnotesize
+\begin{tabular}{@{}P{0.55cm}P{1.95cm}P{2.75cm}P{1.45cm}@{}}
+\toprule
+RQ & Metric & Experiment & Baseline\\
+\midrule
+RQ1 & AUROC, gap & A0--A3 ablation, 5 folds; sensitivity sweeps & A0 prototype\\
+RQ2 & re-run $|\Delta|$AUROC, latency, throughput, memory, errors & same-seed re-runs; 30-run benchmark; stress ramp & CPU deployment\\
+RQ3 & sens., spec., Brier, ECE, deletion win rate & calibration; deletion test & $T{=}1$; random patch\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Results}\label{sec:results}
+%=====================================================================
+\subsection{Data audit}
+The audit found \NDupPairs{} cross-patient near-duplicate image pairs (all at Hamming distance $\le3$, none between 4 and 8) and \NConflictGroups{} groups in which the same US image carried both labels; removing them left \NPatients{} patients (\NBenign{} benign, \NPtc{} PTC) in five folds of 72--73 patients.
+
+\subsection{Model quality versus the baseline (RQ1)}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} report the ablation on identical folds; Table~\ref{tab:panel} gives the clinical panel of the deployed configuration A3 from the main evaluation run, which was executed earlier with a previous revision of the pipeline and differs from the ablation's A3 row by less than one SD.
+
+\begin{table}[t]
+\caption{Overfitting-control ablation, test AUROC over 5 folds}\label{tab:ablation}
+\centering\footnotesize
+\input{generated/tab_ablation.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ablation_auroc.pdf}
+\caption{Test AUROC per configuration (bars: mean $\pm$ SD; dots: folds).}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[t]
+\caption{Clinical metric panel of configuration A3 (5 folds)}\label{tab:panel}
+\centering\footnotesize
+\input{generated/tab_panel.tex}
+\end{table}
+
+\subsection{Reproducibility and system performance (RQ2)}
+\ReproSentence{} Table~\ref{tab:bench} and Fig.~\ref{fig:bench} compare the CPU baseline with GPU serving over 30 runs.
+
+\begin{table}[t]
+\caption{Inference benchmark, 30 runs $\times$ 20 patients}\label{tab:bench}
+\centering\footnotesize
+\input{generated/tab_bench.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{bench_cpu_gpu.pdf}
+\caption{Per-run mean latency (log scale) and throughput, CPU baseline vs.\ GPU.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{Stress test and fault injection}
+Fig.~\ref{fig:stress} and Table~\ref{tab:stress} show the load ramp. \StressSentence{} At 128 clients the bounded queue rejected about 70\% of the requests instead of accepting unbounded work. The first stress run also exposed a defect: when identical files were uploaded concurrently, a request could read a partially written upload and fail with a decoding error (3--11\% of valid requests at 16--64 clients). The service now classifies such failures as input errors and re-reads the file once; after the fix no valid request failed up to 64 clients.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{stress_ramp.pdf}
+\caption{Stress ramp of the web service (GPU): latency and throughput versus concurrent clients.}
+\label{fig:stress}
+\end{figure}
+
+\begin{table}[t]
+\caption{Stress-test levels (ramp, fault injection, recovery)}\label{tab:stress}
+\centering\footnotesize
+\input{generated/tab_stress.tex}
+\end{table}
+
+\subsection{Calibration, faithfulness and sensitivity (RQ3)}
+Temperature scaling lowered the ECE from \EceRaw{} to \EceCal{} and the Brier score from \BrierRaw{} to \BrierCal{} (Fig.~\ref{fig:roc}). In the deletion test, removing the top-relevance patch reduced $\hat p$ more than removing a random patch in \DelWin{} of \DelN{} true-positive cases per fold on average. Table~\ref{tab:sens} and Fig.~\ref{fig:sens} give the diagnostic sensitivity sweeps: keeping one cytology patch instead of all lowered the AUROC from 0.951 to 0.927, mild noise ($\sigma=0.05$) had no effect, $\sigma=0.1$ cost 0.04 and $\sigma=0.2$ dropped the AUROC to 0.719.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{roc_calibration.pdf}
+\caption{Pooled out-of-fold ROC (left) and ECE per fold before and after temperature scaling (right; dashed: target 0.05).}
+\label{fig:roc}
+\end{figure}
+
+\begin{table}[t]
+\caption{Sensitivity of test AUROC to input degradation (A3, 5 folds)}\label{tab:sens}
+\centering\footnotesize
+\input{generated/tab_sens.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{sensitivity.pdf}
+\caption{Diagnostic sweeps: cytology patches kept and Gaussian pixel noise.}
+\label{fig:sens}
+\end{figure}
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+%=====================================================================
+\emph{RQ1.} \DiscussionRQOne{}
+
+\emph{RQ2.} A single configuration object, one shared model module and one inference service made every experiment re-runnable from one command, and the automated harness replaced manual timing. \DiscussionRQTwo{}
+
+\emph{RQ3.} Clinical metrics exposed what accuracy hid: the uncalibrated model compressed PTC scores near 0.9, and temperature scaling repaired only part of it (ECE \EceCal{} versus the 0.05 target), so probabilities should be read as ranks plus a validated threshold. The deletion test refuted the assumption that cosine similarity to the [CLS] token explains decisions, in line with evidence that attention-derived scores need not be faithful~\cite{jain2019}; gradient-based saliency~\cite{selvaraju2017} or attention rollout should replace it before any interpretability claim.
+
+\emph{Comparison with related work.} Our AUROC is close to the 0.977 reported on the same archive~\cite{kiani2026}, but the numbers are not directly comparable: we removed \NConflictGroups{} label-conflict groups and kept duplicates within folds, which makes the task harder and the estimate more honest.
+
+\emph{Threats to validity.} \emph{Internal:} hyper-parameters of A3 were set before the ablation; the selection split is small (about 50 patients), so thresholds and temperatures vary between folds. \emph{External:} one hospital, one scanner type and 363 patients; no external or prospective cohort. \emph{Construct:} AUROC and ECE summarise ranking and calibration but not clinical utility; the stress test uses two example cases, so it measures serving capacity rather than accuracy under load.
+
+\emph{Limitations.} The demo's examples were part of the deployed model's training data; the Space runs on shared ZeroGPU hardware with cold starts; missing-modality robustness is studied separately and is out of scope here.
+
+%=====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+%=====================================================================
+MedAI turns paired US and cytology images into a calibrated, explained PTC probability through a tested, monitored web service. Backbone freezing and regularisation answered RQ1 positively (\AblAzero{} $\rightarrow$ \AblAtwo{} AUROC against the legacy baseline), the unified pipeline and harness answered RQ2 with reproducible runs and measured latency, memory and capacity limits, and RQ3 was answered with clinically relevant metrics that also revealed two failures: residual mis-calibration and unfaithful patch relevance. Future work will adopt A2 as the deployed configuration, replace cosine relevance with gradient-based saliency, add an external validation cohort, and scale the service with batched GPU inference.
+
+\section*{Acknowledgment}
+The author thanks Dr.~Eugene Castro for supervision and the dataset authors for releasing the archive under CC~BY~4.0. Generative-AI assistance is declared in the submitted AI and authorship declaration.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,8 @@
+,value
+os,Windows-10-10.0.19045-SP0
+python,3.12.13
+torch,2.5.1+cu124
+cpu,"Intel64 Family 6 Model 165 Stepping 5, GenuineIntel"
+cpu_threads,12
+gpu,NVIDIA GeForce RTX 3050
+cuda,12.4

@@ -27,6 +27,7 @@ from model import (MultimodalTransformer, count_parameters, get_eval_transform,
                    sample_modality_dropout, IMAGENET_MEAN, IMAGENET_STD)
 
 from dedup import find_duplicate_groups, label_conflict_groups
+from schema import export_tables
 from reliability import sigmoid, expected_calibration_error, fit_temperature
 
 from sklearn.model_selection import StratifiedKFold, StratifiedGroupKFold, train_test_split
@@ -196,7 +197,8 @@ def build_metadata(cfg) -> pd.DataFrame:
         print(f"  Fold {f}: {len(fd)} pts | Benign={( fd.label==0).sum()} PTC={(fd.label==1).sum()}")
 
     df.to_csv('metadata.csv', index=False)
-    print("Saved metadata.csv")
+    export_tables(df, os.path.join(cfg['results_dir'], 'data'))
+    print("Saved metadata.csv and the normalised tables results/data/{patients,images}.csv")
     _plot_data_audit(df, cfg)
     return df
 

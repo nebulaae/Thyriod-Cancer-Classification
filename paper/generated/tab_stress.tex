@@ -1,0 +1,16 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Phase & Clients & Req. & OK/s & p95 (s) & Err.\\
+\midrule
+ramp & 1 & 32 & 4.68 & 0.28 & 0\%\\
+ramp & 2 & 32 & 5.64 & 0.40 & 0\%\\
+ramp & 4 & 32 & 4.83 & 0.96 & 0\%\\
+ramp & 8 & 32 & 5.34 & 1.71 & 0\%\\
+ramp & 16 & 32 & 5.54 & 2.97 & 0\%\\
+ramp & 32 & 64 & 4.80 & 7.97 & 0\%\\
+ramp & 64 & 128 & 5.20 & 13.82 & 0\%\\
+ramp & 128 & 256 & 4.94 & 13.34 & 70\%\\
+fault (15/15 faults rejected) & 4 & 24 & 2.43 & 0.81 & 0\%\\
+recovery & 1 & 16 & 4.15 & 0.29 & 0\%\\
+\bottomrule
+\end{tabular}

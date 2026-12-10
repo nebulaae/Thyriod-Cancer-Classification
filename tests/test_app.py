@@ -26,6 +26,8 @@ def app(tmp_path, monkeypatch):
                 'deploy': {'temperature': 1.5, 'threshold': 0.4, 'trained_at': 'test',
                            'n_train_patients': 10, 'n_selection_patients': 2}}, ckpt)
     monkeypatch.setenv('MEDAI_CKPT', str(ckpt))
+    monkeypatch.setenv('MEDAI_TELEMETRY', str(tmp_path / 'app_requests.csv'))
+    monkeypatch.setenv('MEDAI_DEVICE', 'cpu')
     sys.modules.pop('app', None)
     return importlib.import_module('app')
 
