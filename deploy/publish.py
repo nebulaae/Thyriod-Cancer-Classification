@@ -22,6 +22,8 @@ torchvision==0.23.0
 numpy<2.2
 pillow
 huggingface_hub
+psutil
+pydantic==2.10.6
 """
 
 SPACE_README = """---
@@ -73,7 +75,7 @@ def build_space(out_dir, model_repo, examples):
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
-    for f in ('app.py', 'model.py'):
+    for f in ('app.py', 'model.py', 'inference.py', 'telemetry.py'):
         shutil.copy(os.path.join(ROOT, f), out_dir)
     with open(os.path.join(out_dir, 'requirements.txt'), 'w') as fh:
         fh.write(SPACE_REQUIREMENTS)
