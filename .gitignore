@@ -4,3 +4,15 @@ dataset3
 dataset4
 checkpoints
 __pycache__
+.venv/
+dist/
+*.pth
+inference_*.png
+inference_results.csv
+.pytest_cache/
+
+# Local-only artefacts
+data/thyroid/
+MedAI_Space/
+MedAI_Space_git/
+submission/

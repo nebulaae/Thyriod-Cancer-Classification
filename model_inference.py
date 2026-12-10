@@ -1,216 +1,140 @@
 """
-model_inference.py
-------------------
-Manual inference tool. Load a trained checkpoint and predict on
-individual patients or a batch CSV.
+model_inference.py — command-line interface to the MedAI inference service.
+
+Uses inference.MedAIPredictor (the same code path as the web app), so the
+calibrated probability, the deployed threshold and the telemetry are identical.
 
 Usage examples
 --------------
 # Single patient
-python model_inference.py \
-    --us_path dataset2/12.jpg \
-    --patch_dir dataset1 \
-    --patient_id 12 \
-    --ckpt checkpoints/model_fold0_best.pth
+python model_inference.py --us_path data/thyroid/dataset2/12.jpg --patch_dir data/thyroid/dataset1 --patient_id 12
 
-# Batch mode (CSV with columns: patient_id, us_path, patch_paths)
-python model_inference.py \
-    --csv metadata.csv \
-    --ckpt checkpoints/model_fold0_best.pth \
-    --output inference_results.csv
+# Batch mode (CSV with columns patient_id, us_path, patch_paths[, label])
+python model_inference.py --csv metadata.csv --output results/inference_results.csv
 
-# Interactive demo (uses metadata.csv; --ckpt defaults to checkpoints/model_fold0_best.pth)
+# Interactive demo (uses metadata.csv)
 python model_inference.py
 """
 
 import os, argparse, glob
+
 import numpy as np
-import torch
-import torch.nn.functional as F
-from PIL import Image
 import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from model import MultimodalTransformer, get_eval_transform, IMAGENET_MEAN, IMAGENET_STD
+from inference import MedAIPredictor, InputError, load_image
 
-DEFAULT_CKPT = os.path.join('checkpoints', 'model_fold0_best.pth')
-
-
-# ── Preprocessing ────────────────────────────────────────────────
-def get_transform(img_size=224):
-    return get_eval_transform(img_size)
-
-def denorm(tensor):
-    t = tensor.clone()
-    mean = torch.tensor(IMAGENET_MEAN).view(3,1,1)
-    std  = torch.tensor(IMAGENET_STD).view(3,1,1)
-    return torch.clamp(t * std + mean, 0, 1)
+DEFAULT_CKPT = os.path.join('checkpoints', 'medai_final.pth')
+DEFAULT_TELEMETRY = os.path.join('results', 'telemetry', 'cli_requests.csv')
 
 
-# ── Load model from checkpoint ───────────────────────────────────
-def load_model(ckpt_path, device):
-    if not os.path.exists(ckpt_path):
-        raise FileNotFoundError(f"Checkpoint not found: {ckpt_path} (train with main.py or pass --ckpt)")
-    ckpt = torch.load(ckpt_path, map_location=device)
-    cfg  = ckpt.get('cfg', {
-        'dim': 512, 'heads': 8, 'depth': 1, 'dropout': 0.4
-    })
-    model = MultimodalTransformer(cfg, pretrained=False).to(device)   # weights come from ckpt
-    model.load_state_dict(ckpt['model_state'])
-    model.eval()
-    print(f"Loaded: {ckpt_path}")
-    print(f"  Trained for {ckpt['epoch']+1} epochs | Val AUROC = {ckpt.get('val_auc', 'n/a')}")
-    return model, cfg
-
-
-# ── Single patient inference ─────────────────────────────────────
-def predict_single(model, us_path, patch_paths, device, img_size=224, visualize=True):
-    """
-    Returns: dict with prob, label, patch_similarities
-    """
-    tf = get_transform(img_size)
-
-    us_img = tf(Image.open(us_path).convert('RGB')).unsqueeze(0).to(device)
-
-    patches = [tf(Image.open(p).convert('RGB')) for p in patch_paths]
-    n_p     = len(patches)
-    path_t  = torch.stack(patches).unsqueeze(0).to(device)     # [1, N, 3, H, W]
-    mask    = torch.ones(1, n_p, dtype=torch.bool).to(device)
-
-    with torch.no_grad():
-        logit, feats = model(us_img, path_t, mask, return_feats=True)
-        prob  = torch.sigmoid(logit).item()
-        cls_f = feats['fused'][0, 0]
-        patch_fs = feats['fused'][0, 2:2+n_p]
-        sims  = F.cosine_similarity(cls_f.unsqueeze(0), patch_fs).cpu().numpy()
-
-    result = {
-        'prob_ptc':   prob,
-        'prediction': 'PTC' if prob > 0.5 else 'Benign',
-        'confidence': max(prob, 1 - prob),
-        'patch_similarities': sims.tolist(),
-        'most_relevant_patch': patch_paths[int(np.argmax(sims))],
-    }
-
-    print(f"\n{'='*45}")
+def predict_single(predictor, us_path, patch_paths, visualize=True):
+    pred = predictor.predict(us_path, patch_paths)
+    top = int(np.argmax(pred.relevance))
+    print(f"\n{'=' * 50}")
     print(f"  Ultrasound : {os.path.basename(us_path)}")
     print(f"  Patches    : {[os.path.basename(p) for p in patch_paths]}")
-    print(f"  P(PTC)     : {prob:.4f}")
-    print(f"  Prediction : {result['prediction']}  (conf={result['confidence']:.2%})")
-    print(f"  Patch sims : {[f'{s:.3f}' for s in sims]}")
-    print(f"  Most relevant patch: {os.path.basename(result['most_relevant_patch'])}")
-    print(f"{'='*45}")
-
+    print(f"  P(PTC)     : {pred.p_ptc:.4f} (calibrated, T={pred.temperature:.2f})")
+    print(f"  Decision   : {pred.decision} (threshold {pred.threshold:.3f})")
+    print(f"  Relevance  : {[f'{s:.3f}' for s in pred.relevance]} -> most relevant patch {top + 1}")
+    print(f"  Latency    : {pred.latency_ms:.0f} ms on {pred.device}")
+    for n in pred.notes:
+        print(f"  Note       : {n}")
+    print('=' * 50)
     if visualize:
-        _visualize_single(us_path, patch_paths, sims, prob, result['prediction'])
+        _visualize(us_path, patch_paths, pred)
+    return {'prob_ptc': pred.p_ptc, 'prediction': pred.decision,
+            'patch_relevance': pred.relevance.tolist(), 'most_relevant_patch': patch_paths[top],
+            'latency_ms': pred.latency_ms}
 
-    return result
 
-
-def _visualize_single(us_path, patch_paths, sims, prob, pred):
-    n_p   = len(patch_paths)
-    fig, axes = plt.subplots(1, n_p + 1, figsize=(3*(n_p+1), 4))
-    if n_p + 1 == 1: axes = [axes]
-
-    axes[0].imshow(Image.open(us_path).convert('RGB'))
-    axes[0].set_title(f"Ultrasound\nP(PTC)={prob:.3f}\n→ {pred}", fontsize=9)
+def _visualize(us_path, patch_paths, pred):
+    n_p = len(pred.patches)
+    fig, axes = plt.subplots(1, n_p + 1, figsize=(3 * (n_p + 1), 4))
+    axes[0].imshow(load_image(us_path, 'ultrasound image'))
+    axes[0].set_title(f"Ultrasound\nP(PTC)={pred.p_ptc:.3f} -> {pred.decision}", fontsize=9)
     axes[0].axis('off')
-
-    norm_sims = (sims - sims.min()) / (sims.max() - sims.min() + 1e-9)
-    for j, (p_path, sim, ns) in enumerate(zip(patch_paths, sims, norm_sims)):
-        axes[j+1].imshow(Image.open(p_path).convert('RGB'))
-        color = plt.cm.RdYlGn(ns)
-        axes[j+1].set_title(f"Patch {j+1}\nSim={sim:.3f}", fontsize=9,
-                              color=color[:3])
-        axes[j+1].axis('off')
-        for spine in axes[j+1].spines.values():
-            spine.set_edgecolor(color[:3]); spine.set_linewidth(3)
-
-    plt.suptitle(f"Prediction: {pred}  |  P(PTC) = {prob:.4f}", fontsize=12,
-                  color='#E86B4C' if pred == 'PTC' else '#4C9BE8')
+    rel = pred.relevance
+    norm = (rel - rel.min()) / (rel.max() - rel.min() + 1e-9)
+    for j, (img, r, nr) in enumerate(zip(pred.patches, rel, norm)):
+        axes[j + 1].imshow(img)
+        axes[j + 1].set_title(f"Patch {j + 1}\nrelevance={r:.3f}", fontsize=9, color=plt.cm.RdYlGn(nr)[:3])
+        axes[j + 1].axis('off')
     plt.tight_layout()
     out = f"inference_{os.path.splitext(os.path.basename(us_path))[0]}.png"
     plt.savefig(out, dpi=150, bbox_inches='tight')
     plt.close()
-    print(f"Visualization saved → {out}")
+    print(f"Visualization saved -> {out}")
 
 
-# ── Batch inference ──────────────────────────────────────────────
-def predict_batch(model, csv_path, device, img_size=224, output_csv='inference_results.csv'):
+def predict_batch(predictor, csv_path, output_csv):
     df = pd.read_csv(csv_path)
     required = {'patient_id', 'us_path', 'patch_paths'}
-    assert required.issubset(df.columns), f"CSV must have columns: {required}"
-
-    results = []
+    if not required.issubset(df.columns):
+        raise SystemExit(f"CSV must have columns: {sorted(required)}")
+    rows = []
     for _, row in df.iterrows():
-        patches = row['patch_paths'].split(';')
-        r = predict_single(model, row['us_path'], patches, device,
-                            img_size=img_size, visualize=False)
+        try:
+            r = predict_single(predictor, row['us_path'], row['patch_paths'].split(';'), visualize=False)
+        except InputError as e:
+            print(f"  Skipped {row['patient_id']}: {e}")
+            r = {'prob_ptc': np.nan, 'prediction': 'error', 'error': str(e)}
         r['patient_id'] = row['patient_id']
         if 'label' in row:
             r['true_label'] = int(row['label'])
-        results.append(r)
-
-    out_df = pd.DataFrame(results)
-
-    # If ground truth available → summary metrics
-    if 'true_label' in out_df.columns:
-        from sklearn.metrics import roc_auc_score, accuracy_score, f1_score
-        y_true = out_df['true_label'].values
-        y_prob = out_df['prob_ptc'].values
-        y_pred = (y_prob > 0.5).astype(int)
-        print(f"\n=== Batch Results ===")
-        print(f"  AUROC    : {roc_auc_score(y_true, y_prob):.4f}")
-        print(f"  Accuracy : {accuracy_score(y_true, y_pred):.4f}")
-        print(f"  F1       : {f1_score(y_true, y_pred):.4f}")
-
-    out_df.to_csv(output_csv, index=False)
-    print(f"\nSaved batch results → {output_csv}")
-    return out_df
+        rows.append(r)
+    out = pd.DataFrame(rows)
+    ok = out.dropna(subset=['prob_ptc'])
+    if 'true_label' in ok and ok['true_label'].nunique() == 2:
+        from sklearn.metrics import roc_auc_score
+        print(f"\nBatch AUROC: {roc_auc_score(ok['true_label'], ok['prob_ptc']):.4f} on {len(ok)} patients")
+    os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
+    out.to_csv(output_csv, index=False)
+    print(f"Saved batch results -> {output_csv}")
+    return out
 
 
-# ── CLI ──────────────────────────────────────────────────────────
 def main():
-    parser = argparse.ArgumentParser(description='Thyroid Multimodal Inference')
-    parser.add_argument('--ckpt', default=DEFAULT_CKPT,
-                        help=f'Checkpoint path (.pth), default: {DEFAULT_CKPT}')
-    parser.add_argument('--us_path',    default=None, help='Single: ultrasound image')
-    parser.add_argument('--patch_dir',  default=None, help='Single: dir with patient patches')
-    parser.add_argument('--patient_id', default=None, help='Single: patient ID (for patch glob)')
-    parser.add_argument('--patch_paths',default=None, help='Single: semicolon-separated patch paths')
-    parser.add_argument('--csv',        default=None, help='Batch: metadata CSV')
-    parser.add_argument('--output',     default='inference_results.csv')
-    parser.add_argument('--no_viz',     action='store_true')
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser(description='MedAI thyroid inference (CLI)')
+    ap.add_argument('--ckpt', default=DEFAULT_CKPT)
+    ap.add_argument('--device', default=None, help='cpu or cuda (default: cuda if available)')
+    ap.add_argument('--us_path')
+    ap.add_argument('--patch_dir')
+    ap.add_argument('--patient_id')
+    ap.add_argument('--patch_paths', help='semicolon-separated patch paths')
+    ap.add_argument('--csv')
+    ap.add_argument('--output', default=os.path.join('results', 'inference_results.csv'))
+    ap.add_argument('--no_viz', action='store_true')
+    args = ap.parse_args()
 
-    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model, cfg = load_model(args.ckpt, dev)
+    if not os.path.exists(args.ckpt):
+        raise SystemExit(f"Checkpoint not found: {args.ckpt} (train with: python main.py --final_only --data_root ...)")
+    predictor = MedAIPredictor(args.ckpt, device=args.device, telemetry_path=DEFAULT_TELEMETRY, source='cli')
 
     if args.csv:
-        predict_batch(model, args.csv, dev, output_csv=args.output)
-
+        predict_batch(predictor, args.csv, args.output)
     elif args.us_path:
         if args.patch_paths:
             patches = args.patch_paths.split(';')
         elif args.patch_dir and args.patient_id:
             patches = sorted(glob.glob(os.path.join(args.patch_dir, f"{args.patient_id}_*.tif")))
             if not patches:
-                raise FileNotFoundError(f"No patches found for ID={args.patient_id} in {args.patch_dir}")
+                raise SystemExit(f"No patches found for ID={args.patient_id} in {args.patch_dir}")
         else:
-            raise ValueError("Provide --patch_paths OR (--patch_dir + --patient_id)")
-
-        predict_single(model, args.us_path, patches, dev, visualize=not args.no_viz)
-
+            raise SystemExit("Provide --patch_paths or --patch_dir with --patient_id")
+        try:
+            predict_single(predictor, args.us_path, patches, visualize=not args.no_viz)
+        except InputError as e:
+            raise SystemExit(f"Input error: {e}")
     else:
-        # Interactive demo mode
-        print("\n[Demo mode] No --csv or --us_path provided.")
-        print("Enter patient ID to predict (or 'q' to quit):")
-        df = pd.read_csv('metadata.csv') if os.path.exists('metadata.csv') else None
-        if df is None:
-            print("metadata.csv not found. Use --us_path or --csv flags.")
-            return
+        if not os.path.exists('metadata.csv'):
+            raise SystemExit("metadata.csv not found. Use --us_path or --csv.")
+        df = pd.read_csv('metadata.csv')
+        print("[Demo mode] Enter a patient ID (e.g. benign_5 or ptc_12), or q to quit.")
         while True:
-            pid = input("Patient ID (e.g. benign_5 or ptc_12): ").strip()
+            pid = input("Patient ID: ").strip()
             if pid in ('q', 'quit', ''):
                 break
             row = df[df.patient_id == pid]
@@ -218,8 +142,10 @@ def main():
                 print(f"  Not found: {pid}")
                 continue
             row = row.iloc[0]
-            patches = row['patch_paths'].split(';')
-            predict_single(model, row['us_path'], patches, dev, visualize=True)
+            try:
+                predict_single(predictor, row['us_path'], row['patch_paths'].split(';'))
+            except InputError as e:
+                print(f"  Input error: {e}")
 
 
 if __name__ == '__main__':

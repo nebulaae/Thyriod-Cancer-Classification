@@ -1,0 +1,11 @@
+[ramp    ] clients=   1 req=  32 ok/s=  4.68 p50=     208 ms p95=     279 ms err=0.00% {"ok": 32}
+[ramp    ] clients=   2 req=  32 ok/s=  5.64 p50=     345 ms p95=     402 ms err=0.00% {"ok": 32}
+[ramp    ] clients=   4 req=  32 ok/s=  4.83 p50=     809 ms p95=     959 ms err=0.00% {"ok": 32}
+[ramp    ] clients=   8 req=  32 ok/s=  5.34 p50=    1422 ms p95=    1708 ms err=0.00% {"ok": 32}
+[ramp    ] clients=  16 req=  32 ok/s=  5.54 p50=    2634 ms p95=    2970 ms err=0.00% {"ok": 32}
+[ramp    ] clients=  32 req=  64 ok/s=  4.80 p50=    5812 ms p95=    7974 ms err=0.00% {"ok": 64}
+[ramp    ] clients=  64 req= 128 ok/s=  5.20 p50=   11197 ms p95=   13819 ms err=0.00% {"ok": 128}
+[ramp    ] clients= 128 req= 256 ok/s=  4.94 p50=    9575 ms p95=   13340 ms err=70.31% {"conn_error": 179, "ok": 76, "app_error": 1}
+[fault   ] clients=   4 req=  24 ok/s=  2.43 p50=     594 ms p95=     807 ms err=0.00% {"app_error": 15, "ok": 9}
+[recovery] clients=   1 req=  16 ok/s=  4.15 p50=     240 ms p95=     287 ms err=0.00% {"ok": 16}
+Breaking point (error > 5 % or p95 > 10 s): 64 concurrent clients

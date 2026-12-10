@@ -1,0 +1,18 @@
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=0.95cm, text width=2.35cm, fill=#1!12},
+  box/.default=blue, lab/.style={font=\scriptsize\itshape, text=black!65}]
+\node[box=gray] (data) {Public archive\\US + cytology\\(CC BY 4.0)};
+\node[box=blue, right=0.45cm of data] (audit) {Audit \& split\\dHash groups,\\group 5-fold};
+\node[box=blue, right=0.45cm of audit] (train) {Train / select\\AdamW, inner split,\\early stopping};
+\node[box=blue, right=0.45cm of train] (eval) {Evaluate\\metrics, $T$, $\tau^*$,\\deletion test};
+\node[box=violet, right=0.45cm of eval] (ckpt) {Deployment\\checkpoint\\weights $+T+\tau^*$};
+\node[box=orange, below=1.05cm of ckpt] (svc) {Inference service\\validate $\rightarrow$ forward\\$\rightarrow$ calibrate};
+\node[box=orange, left=0.45cm of svc] (ui) {Gradio app\\queue (64), errors\\/ CLI};
+\node[box=green, left=0.45cm of ui] (user) {Browser / client\\HTTP API};
+\node[box=gray, right=0.45cm of svc, text width=2.0cm] (tel) {Telemetry CSV\\latency, RSS,\\status};
+\node[box=gray, below=1.05cm of audit] (schema) {Tables: patients,\\images (FK)};
+\node[draw, dashed, rounded corners, inner sep=4pt, fit=(user)(ui)(svc), label={[lab]below:Serving: Hugging Face ZeroGPU Space / local RTX 3050}] {};
+\draw[->] (data) -- (audit); \draw[->] (audit) -- (train); \draw[->] (train) -- (eval); \draw[->] (eval) -- (ckpt);
+\draw[->] (ckpt) -- (svc); \draw[<->] (user) -- (ui); \draw[<->] (ui) -- (svc); \draw[->] (svc) -- (tel);
+\draw[->] (audit) -- (schema);
+\end{tikzpicture}
